@@ -47,3 +47,21 @@ a failure cannot be promoted by a previous receipt. Do not emit receipts,
 digests, identifiers, raw diagnostics or exception details to public outputs.
 The synthetic test uses local files across separate subprocesses; it does not
 prove remote storage durability or recovery after host loss.
+
+## Invocation policy
+
+A trusted adapter can use `verify_invocation` to check an exact allowlist of
+repository identities, workflow path and revision, branch, task code identity
+and revision, event, original and triggering actor, task, and mode. It compares
+the expected task revision to independently observed checkout facts. The
+initial policy supports scheduled and explicitly allowed manual invocations
+on a branch, with a positive run identity and first attempt only. Disabled
+tasks, mismatches, unsupported events and reruns are denied. An allowed
+invocation is not a deletion approval or permission to write.
+
+The adapter must authenticate all facts, load the policy from a trusted
+source, confirm the actual executable tree is clean and matches the pinned
+revision, and independently enforce freshness, replay prevention, ownership,
+write authorization and recovery. Matching caller-supplied strings is not
+authentication. Do not print identities or policy contents in public logs.
+No credentials or privileged workflow are provided by this implementation.
