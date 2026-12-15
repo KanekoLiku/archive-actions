@@ -26,3 +26,24 @@ A new session and process group are created for each task. The supervisor observ
 The deadline is not a hard wall-clock bound on process creation or uninterruptible I/O. Processes that change groups or sessions, a hard-killed supervisor, externally reaped children, and platform-level cancellation are not guaranteed to be contained. The primitive assumes exclusive ownership of the child and normal SIGCHLD semantics. It is not a sandbox, a complete process-tree containment mechanism, a durable lock, or a monitoring service.
 
 Before enabling persistent writes, validate ownership, exclusive execution, durable state, recovery semantics, and termination behavior in the integration. The current implementation is for synthetic testing only.
+
+## Result verification
+
+The process outcome is separate from the integration result. A trusted adapter
+may use `verify_result` to match a receipt to a unique execution attempt and
+compare SHA-256 digests of independently read-back state and diagnostics.
+
+- `complete`: successful process outcome and a matching completion receipt.
+- `resumable`: continuation outcome and a matching partial-state receipt.
+- `failed`: process outcome does not permit completion or continuation.
+- `unverified`: missing, stale, inconsistent or unreadable evidence.
+
+The receipt is an internal interface, not a required persistent data format.
+The adapter must verify semantic completeness, the authorized storage target,
+receipt provenance, actual persistence, exclusive ownership and any recovery
+preconditions independently. Never treat the hash of the original write input
+as read-back evidence. Failure diagnostics must be recorded independently;
+a failure cannot be promoted by a previous receipt. Do not emit receipts,
+digests, identifiers, raw diagnostics or exception details to public outputs.
+The synthetic test uses local files across separate subprocesses; it does not
+prove remote storage durability or recovery after host loss.
